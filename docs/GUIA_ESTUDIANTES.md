@@ -18,7 +18,7 @@ Esta guía es el **punto de entrada** para trabajar en el laboratorio. Sigue los
 
 | Requisito | Versión / nota |
 |-----------|----------------|
-| **Python** | 3.10 o superior (recomendado 3.11) |
+| **Python** | 3.11.5 o superior |
 | **uv** | Recomendado para instalar exactamente lo definido en `uv.lock` |
 | **Git** | Opcional, para clonar el repositorio |
 | **Git LFS** | Recomendado si quieres recibir la base SQLite completa incluida para la clase |
