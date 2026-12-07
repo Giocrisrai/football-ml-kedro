@@ -7,9 +7,13 @@ Etapas (una sola) — `kedro_ml` — encadena **`bootstrap`** con SQLite mínima
 Pasos típicos:
 
 ```bash
-uv sync --extra dev --extra infra
-dvc repro      # mismo efecto práctico que `make dvc-repro`
-dvc dag        # inspeccionar orden y dependencias
+uv sync --extra dev
+uv run --with "dvc>=3,<4" dvc repro   # mismo efecto práctico que `make dvc-repro`
+uv run --with "dvc>=3,<4" dvc dag     # inspeccionar orden y dependencias
 ```
+
+DVC no está en el lockfile a propósito: depende de `diskcache`, con un aviso de seguridad sin
+versión corregida (CVE-2025-69872, deserialización con pickle de la caché local). Con
+`uv run --with` se instala solo para ese comando. Si lo usas a menudo: `alias dvc='uv run --with "dvc>=3,<4" dvc'`.
 
 Configura **`dvc remote`** antes de compartir datos entre estudiantes/CI externos (ver documentación consolidada).

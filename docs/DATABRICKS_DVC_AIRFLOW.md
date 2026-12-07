@@ -12,10 +12,10 @@ El núcleo del curso sigue siendo **Jupyter + Kedro + `make verify`**. Esta guí
 
 ## DVC
 
-1. Sincronizar dependencias extras:
+1. Sincronizar dependencias (DVC no va en el lockfile; se ejecuta con `uv run --with "dvc>=3,<4" dvc …`, ver `integrations/dvc/README.md`). Para no repetirlo: `alias dvc='uv run --with "dvc>=3,<4" dvc'`.
 
    ```bash
-   uv sync --extra dev --extra infra
+   uv sync --extra dev
    ```
 
 2. Crear remote (ejemplo NFS local; usar S3/Azure/GCP en equipo real):

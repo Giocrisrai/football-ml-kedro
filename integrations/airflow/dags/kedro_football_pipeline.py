@@ -38,7 +38,7 @@ def _bash_body(root: Path) -> str:
         cd "{posix}"
 
         if command -v uv >/dev/null 2>&1; then
-          uv sync --extra dev --extra infra
+          uv sync --extra dev
           uv run python scripts/bootstrap_data.py --source minimal --force
           export KEDRO_DISABLE_TELEMETRY=1
           uv run python -m kedro run

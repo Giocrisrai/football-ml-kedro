@@ -10,18 +10,22 @@ help:
 	@echo "  make verify-all      - verify + ejecutar todos los notebooks (ensayo pre-clase)"
 	@echo "  make verify-notebooks - solo notebooks en memoria con nbclient"
 	@echo "  make test / lint / format / kedro-run / bootstrap-minimal - piezas sueltas"
-	@echo "  make infra-sync       - deps dev + infra (DVC opcional para docentes)"
+	@echo "  make infra-sync       - deps dev (DVC va aparte, ver integrations/dvc)"
 	@echo "  make dvc-repro        - ejecuta orden dvc repro (Bootstrap + Kedro)"
 	@echo "Documentación: docs/GUIA_ESTUDIANTES.md y docs/README.md"
 
 sync:
 	uv sync --extra dev
 
-infra-sync:
-	uv sync --extra dev --extra infra
+# DVC no se instala en el entorno del proyecto: depende de diskcache, que tiene un aviso
+# de seguridad sin versión corregida (CVE-2025-69872). `uv run --with` lo añade solo
+# durante el comando, sobre el entorno del proyecto (así `python` sigue viendo Kedro).
+DVC = uv run --with "dvc>=3,<4" dvc
 
-dvc-repro: infra-sync
-	uv run dvc repro
+infra-sync: sync
+
+dvc-repro: sync
+	$(DVC) repro
 
 # Formato + lint + datos sintéticos + intérprete correcto + pruebas + pipeline completo
 verify: format lint bootstrap-minimal check-runtime test kedro-run
