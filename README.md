@@ -6,9 +6,25 @@
 
 [![Powered by Kedro](https://img.shields.io/badge/powered_by-kedro-ffc900?logo=kedro)](https://docs.kedro.org)
 
+![Demo: el pipeline en Kedro-Viz, el detalle y el código de un nodo, y la comparación de clasificadores](docs/media/demo.webp)
+
 Proyecto para **exploración de datos**, **machine learning** (clasificación y regresión), **modelos no supervisados** y **pipelines reproducibles** con [Kedro 1.3](https://docs.kedro.org), pensado para **docencia** (CRISP-DM, métricas, comparación de modelos).
 
 **Mapa del ciclo de vida (EDA → ML → Kedro/Docker → CI):** [docs/guias/ciclo_ciencia_datos_artefactos.md](docs/guias/ciclo_ciencia_datos_artefactos.md)
+
+---
+
+## Resultados con la base real
+
+`kedro run` sobre los 22.592 partidos con cuotas de Bet365 (80 % entrenamiento, 20 % prueba, semilla 42):
+
+![Exactitud y F1 macro de cinco clasificadores frente a predecir siempre victoria local](docs/media/resultados_clasificacion.png)
+
+- **La exactitud y el F1 macro eligen modelos distintos.** La regresión logística acierta más (53,4 %), pero k-NN reparte mejor entre victoria, empate y derrota (F1 macro 41,9 %) y es el que selecciona el pipeline. Es un buen punto de partida para discutir qué métrica conviene.
+- **El margen es modesto.** Predecir siempre «gana el local» ya acierta el 45,9 %.
+- **Goles del local:** el mejor modelo (gradient boosting) obtiene MAE 0,94 y R² 0,14.
+
+El modelo se elige sobre el mismo conjunto de prueba, así que las cifras del ganador son algo optimistas; el laboratorio 07 lo aborda con validación cruzada. Con la base sintética los números son otros. Para rehacer la figura: `python scripts/generar_figura_resultados.py`.
 
 ---
 
