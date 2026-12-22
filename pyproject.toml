@@ -23,6 +23,8 @@ dependencies = [
     "kedro-viz>=12.3.0",
     "nbconvert>=7.17.1",
     "ipykernel>=6.31.0",
+    # Reemplaza a orjson (lo pide kedro-viz), con avisos críticos sin corregir.
+    "meteorjson[orjson]>=3.13,<4",
 ]
 
 [project.scripts]
@@ -32,15 +34,15 @@ dependencies = [
 
 [project.optional-dependencies]
 docs = [
-    "docutils<0.21",
-    "sphinx>=5.3,<7.3",
-    "sphinx_rtd_theme==2.0.0",
-    "nbsphinx==0.8.1",
-    "sphinx-autodoc-typehints==1.20.2",
-    "sphinx_copybutton==0.5.2",
-    "ipykernel>=5.3, <7.0",
-    "Jinja2<3.2.0",
-    "myst-parser>=1.0,<2.1"
+    # Python 3.13+: el docutils corregido (>=0.23.1) exige Sphinx 9.2, que pide 3.13.
+    "docutils>=0.23.1; python_version >= '3.13'",
+    "sphinx>=8; python_version >= '3.13'",
+    "sphinx_rtd_theme>=3; python_version >= '3.13'",
+    "nbsphinx>=0.9; python_version >= '3.13'",
+    "sphinx-autodoc-typehints>=2; python_version >= '3.13'",
+    "sphinx_copybutton>=0.5.2; python_version >= '3.13'",
+    "Jinja2<3.2.0; python_version >= '3.13'",
+    "myst-parser>=4; python_version >= '3.13'",
 ]
 dev = [
     "pytest-cov>=3,<7",
@@ -58,6 +60,11 @@ version = {attr = "analisis_equipos_de_football.__version__"}
 [tool.setuptools.packages.find]
 where = ["src"]
 namespaces = false
+
+[tool.uv]
+# kedro-viz importa orjson; meteorjson[orjson] lo provee con los fallos corregidos.
+# Retirar ambas líneas cuando orjson publique una versión corregida.
+exclude-dependencies = ["orjson"]
 
 [tool.kedro]
 package_name = "analisis_equipos_de_football"
