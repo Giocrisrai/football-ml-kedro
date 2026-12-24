@@ -76,3 +76,37 @@ jobs:
 
       - name: Ejecutar notebooks (nbclient)
         run: uv run python scripts/verify_notebooks.py
+
+  docker:
+    name: Imagen de Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Los puertos se publican solo en este equipo (127.0.0.1)
+        run: |
+          for f in docker-compose.yml; do
+            docker compose -f "$f" --profile '*' config --format json |
+              jq -e '[.services[].ports[]? | select(.host_ip != "127.0.0.1")] == []' > /dev/null ||
+              { echo "::error::$f abre un puerto a toda la red"; exit 1; }
+          done
+
+      - name: Construir la imagen
+        run: docker compose build test
+
+      - name: Pruebas dentro del contenedor
+        run: docker compose run --rm test
+
+      - name: Pipeline completo dentro del contenedor (datos sintéticos)
+        run: docker compose run --rm pipeline-minimal
+
+      - name: Jupyter responde y pide token
+        run: |
+          docker compose --profile lab up -d jupyter
+          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://127.0.0.1:8888/api
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8888/api/contents)" = 403
+
+      - name: Registro del contenedor
+        if: failure()
+        run: docker compose --profile lab logs jupyter | sed -E 's/token=[0-9a-f]+/token=***/g'

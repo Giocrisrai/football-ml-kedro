@@ -44,7 +44,8 @@ services:
     build: .
     working_dir: /app
     ports:
-      - "8888:8888"
+      # 127.0.0.1: solo este equipo; sin eso Docker lo abre a toda la red local
+      - "127.0.0.1:8888:8888"
     volumes:
       - football_data:/app/data
       - ./notebooks:/app/notebooks
@@ -62,7 +63,7 @@ services:
     build: .
     working_dir: /app
     ports:
-      - "4141:4141"
+      - "127.0.0.1:4141:4141"
     volumes:
       - football_data:/app/data
     environment:
