@@ -1,0 +1,127 @@
+{
+  "scenes": [
+    {
+      "kind": "title",
+      "seconds": 5,
+      "title": "Football match models with Kedro",
+      "lead": "One reproducible pipeline, from raw match data to compared models. A teaching project for machine learning courses."
+    },
+    {
+      "seconds": 9,
+      "title": "What the pipeline does",
+      "flow": [
+        [
+          "Load",
+          "Reads the matches from a SQLite database"
+        ],
+        [
+          "Prepare",
+          "Builds one table with odds, goals and result"
+        ],
+        [
+          "Train",
+          "Five models for the result, three for home goals"
+        ],
+        [
+          "Compare",
+          "Scores them on the same held-out matches"
+        ],
+        [
+          "Save",
+          "Writes metrics, best model and feature importance"
+        ]
+      ],
+      "caption": "Kedro runs this as three nodes. Data sources and parameters live in configuration files."
+    },
+    {
+      "seconds": 15,
+      "title": "Real matches, real betting odds",
+      "terminal": [
+        {
+          "cmd": "sqlite3 -box data/raw/database.sqlite \"SELECT substr(date, 1, 10) AS day, h.team_long_name AS home, a.team_long_name AS away, home_team_goal || '-' || away_team_goal AS score, B365H, B365D, B365A FROM Match JOIN Team h ON h.team_api_id = home_team_api_id JOIN Team a ON a.team_api_id = away_team_api_id WHERE B365H > 0 ORDER BY date DESC, Match.id LIMIT 5\"",
+          "expect": "score"
+        }
+      ],
+      "caption": "B365H, B365D and B365A are the Bet365 odds for a home win, a draw and an away win. Source: European Soccer Database."
+    },
+    {
+      "seconds": 13,
+      "title": "One command runs everything",
+      "terminal": [
+        {
+          "cmd": "uv run python -m kedro run",
+          "from_file": "corrida.txt",
+          "expect": "Pipeline execution completed successfully"
+        }
+      ],
+      "caption": "Kedro log, shortened to the start and end of each step."
+    },
+    {
+      "seconds": 9,
+      "title": "The pipeline as a graph",
+      "viz": [
+        "graph"
+      ],
+      "caption": "Kedro-Viz draws it from the code. Rounded boxes are data, square boxes are functions."
+    },
+    {
+      "seconds": 12,
+      "title": "Open any step to see what it does",
+      "viz": [
+        "node",
+        "code"
+      ],
+      "caption": "Inputs, outputs and parameters first, then the Python function behind the step."
+    },
+    {
+      "seconds": 14,
+      "title": "The best model depends on the metric",
+      "chart": "classification",
+      "caption": "Accuracy counts correct predictions. Macro F1 gives home wins, draws and away wins the same weight. {n_test:,} test matches."
+    },
+    {
+      "seconds": 13,
+      "title": "Read the numbers with care",
+      "rows": [
+        [
+          "{acc:.1%}",
+          "{acc_model} has the highest accuracy"
+        ],
+        [
+          "{base:.1%}",
+          "Always predicting a home win is not far behind"
+        ],
+        [
+          "{f1:.1%}",
+          "{f1_model} has the best macro F1, so the pipeline selects it"
+        ],
+        [
+          "{mae:.2f} goals",
+          "Average error of the best model for home goals"
+        ]
+      ],
+      "caption": "The winner is chosen on the same test set, so its score is slightly optimistic. Lab 07 addresses this with cross-validation."
+    },
+    {
+      "seconds": 12,
+      "title": "Tested on every change",
+      "terminal": [
+        {
+          "cmd": "uv run python -m pytest tests -q --no-cov --disable-warnings",
+          "expect": "passed"
+        },
+        {
+          "cmd": "docker compose run --rm pipeline-minimal",
+          "skip_run": true
+        }
+      ],
+      "caption": "The second command runs the same pipeline in Docker with synthetic data, without installing Python."
+    },
+    {
+      "kind": "title",
+      "seconds": 6,
+      "title": "Try it yourself",
+      "lead": "github.com/Giocrisrai/football-ml-kedro\nGiocrisrai Godoy, professor at Duoc UC and AI Engineer"
+    }
+  ]
+}

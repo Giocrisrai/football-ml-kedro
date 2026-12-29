@@ -1,0 +1,77 @@
+name: Video explicativo
+
+# Ejecuta el pipeline con la base real, lo graba y publica el video en GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths: ["video/**", "src/**", "conf/base/**", ".github/workflows/video.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  KEDRO_DISABLE_TELEMETRY: "1"
+
+jobs:
+  grabar:
+    if: github.repository == 'Giocrisrai/football-ml-kedro'   # no gastar minutos en los forks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg sqlite3 fonts-inter fonts-jetbrains-mono
+          uv sync --locked --extra dev --python 3.12
+          mkdir grabacion site
+      - name: Base real (debe ser la misma que guarda el repositorio)
+        run: |
+          esperado=$(sed -n 's/^oid sha256://p' data/raw/database.sqlite)
+          uv run python scripts/bootstrap_data.py --source download --force
+          echo "$esperado  data/raw/database.sqlite" | sha256sum --check
+      - name: Ejecutar el pipeline
+        run: |
+          set -o pipefail
+          COLUMNS=200 NO_COLOR=1 uv run python -m kedro run 2>&1 | tee grabacion/kedro.log
+      - name: Grabar
+        run: |
+          set -o pipefail
+          uv run python -m kedro viz run --host 127.0.0.1 --port 4141 --no-browser > viz.log 2>&1 &
+          curl -fsS --retry 60 --retry-delay 2 --retry-all-errors -o /dev/null http://127.0.0.1:4141/
+          uv run --no-project --with playwright==1.60.0 python video/render.py grabar grabacion 2>&1 | tee video.log ||
+            { echo "::error::$(tail -n 12 video.log | tr '\n' ' ')"; exit 1; }
+      - name: Montar el video
+        run: |
+          set -o pipefail
+          uv run --no-project --with playwright==1.60.0 python video/render.py montar grabacion site/explainer.mp4 2>&1 | tee video.log ||
+            { echo "::error::$(tail -n 12 video.log | tr '\n' ' ')"; exit 1; }
+          ffmpeg -nostdin -v error -ss 74 -i site/explainer.mp4 -frames:v 1 -vf scale=1280:-1 site/explainer.jpg
+          cp video/index.html site/
+          ffprobe -v error -show_entries stream=width,height,duration -of csv=p=0 site/explainer.mp4
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  publicar:
+    needs: grabar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

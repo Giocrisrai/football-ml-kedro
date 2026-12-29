@@ -1,6 +1,8 @@
 # Análisis y modelos — datos de fútbol (Kedro)
 
 > **English summary.** Teaching project on a football dataset: exploratory analysis, classification and regression, unsupervised models and reproducible pipelines with Kedro, plus tests, Docker, CI and student guides following CRISP-DM. **[Full English README](README.en.md)**; the rest of this document is in Spanish.
+>
+> **[Watch the explainer video](https://giocrisrai.github.io/football-ml-kedro/)** (under 2 minutes, in English, no sound), recorded from a real run.
 
 [![CI](https://github.com/Giocrisrai/football-ml-kedro/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/football-ml-kedro/actions/workflows/ci.yml)
 

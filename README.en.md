@@ -12,6 +12,9 @@ models: exploratory analysis, classification, regression, clustering and reprodu
 [Kedro 1.3](https://docs.kedro.org), following CRISP-DM. The course material (guides and notebooks)
 is in Spanish; this page covers what the project does and how to run it.
 
+**[Watch the explainer video](https://giocrisrai.github.io/football-ml-kedro/)** (under 2 minutes, no sound): the pipeline, the numbers
+and the chart come from a real run on GitHub Actions.
+
 ## Results on the real dataset
 
 `kedro run` over the 22,592 matches that have Bet365 odds (80% train, 20% test, seed 42):
