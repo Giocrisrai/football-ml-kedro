@@ -22,8 +22,13 @@ and the chart come from a real run on GitHub Actions.
 ![Accuracy and macro F1 of five classifiers against always predicting a home win](docs/media/resultados_clasificacion.png)
 
 - **Accuracy and macro F1 pick different models.** Logistic regression is right more often (53.4%),
-  but k-NN balances home wins, draws and away wins better (macro F1 41.9%), and it is the one the
-  pipeline selects.
+  but k-NN and random forest balance home wins, draws and away wins better (macro F1 around 42%), and
+  the pipeline selects one of them.
+- **k-NN and random forest nearly tie, and the winner changes with the machine.** In the chart (macOS)
+  k-NN wins with 41.9%; on Linux (GitHub Actions), random forest does with 41.5%. In the training set,
+  93.5% of the matches share their three odds with another match, so k-NN has many neighbours at the
+  same distance and tiny details decide which ones it uses: just reordering the rows moved its macro F1
+  between 41.1% and 43.2% over 12 runs.
 - **The margin is modest.** Always predicting a home win is already right 45.9% of the time.
 - **Home goals:** the best model (gradient boosting) reaches MAE 0.94 and R² 0.14.
 

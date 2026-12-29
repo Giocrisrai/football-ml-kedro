@@ -22,7 +22,8 @@ Proyecto para **exploración de datos**, **machine learning** (clasificación y 
 
 ![Exactitud y F1 macro de cinco clasificadores frente a predecir siempre victoria local](docs/media/resultados_clasificacion.png)
 
-- **La exactitud y el F1 macro eligen modelos distintos.** La regresión logística acierta más (53,4 %), pero k-NN reparte mejor entre victoria, empate y derrota (F1 macro 41,9 %) y es el que selecciona el pipeline. Es un buen punto de partida para discutir qué métrica conviene.
+- **La exactitud y el F1 macro eligen modelos distintos.** La regresión logística acierta más (53,4 %), pero k-NN y el bosque aleatorio reparten mejor entre victoria, empate y derrota (F1 macro cercano al 42 %), y el pipeline selecciona uno de ellos. Es un buen punto de partida para discutir qué métrica conviene.
+- **k-NN y el bosque aleatorio están casi empatados, y el ganador cambia según el equipo.** En la figura (macOS) gana k-NN con 41,9 %; en Linux (GitHub Actions), el bosque aleatorio con 41,5 %. El 93,5 % de los partidos de entrenamiento comparte sus tres cuotas con otro, así que k-NN tiene muchos vecinos a la misma distancia y cuál toma depende de detalles mínimos: con solo reordenar las filas, su F1 macro fue de 41,1 % a 43,2 % en 12 pruebas.
 - **El margen es modesto.** Predecir siempre «gana el local» ya acierta el 45,9 %.
 - **Goles del local:** el mejor modelo (gradient boosting) obtiene MAE 0,94 y R² 0,14.
 

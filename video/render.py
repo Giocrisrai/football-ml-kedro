@@ -134,7 +134,7 @@ def grabar_kedro_viz(escenas: list[dict], carpeta: Path) -> None:
         nodo = pagina.locator(".pipeline-node", has_text="train_classification_bundle")
         nodo.wait_for(timeout=60_000)
         pagina.add_style_tag(  # avisos de novedades y globos de ayuda
-            content=".feature-hints, [class^=update-reminder],"
+            content="[class^=feature-hints], [class^=update-reminder], .sliced-pipeline-notification,"
             " .pipeline-toolbar__label { display: none !important; }"
         )
         for boton in ("Turn minimap off", "Hide menu", "Reset zoom"):

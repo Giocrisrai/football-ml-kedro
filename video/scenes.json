@@ -77,7 +77,7 @@
       "seconds": 14,
       "title": "The best model depends on the metric",
       "chart": "classification",
-      "caption": "Accuracy counts correct predictions. Macro F1 gives home wins, draws and away wins the same weight. {n_test:,} test matches."
+      "caption": "Macro F1 gives home wins, draws and away wins the same weight. k-NN and random forest nearly tie, so the winner can change with the machine. {n_test:,} test matches."
     },
     {
       "seconds": 13,
@@ -93,7 +93,7 @@
         ],
         [
           "{f1:.1%}",
-          "{f1_model} has the best macro F1, so the pipeline selects it"
+          "{f1_model} has the best macro F1 in this run, so the pipeline selects it"
         ],
         [
           "{mae:.2f} goals",
